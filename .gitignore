@@ -1,0 +1,19 @@
+# Terraform
+.terraform/
+*.tfstate
+*.tfstate.*
+crash.log
+terraform.tfvars
+*.auto.tfvars
+
+# Clés et secrets : ne jamais committer
+*.pem
+*.key
+id_rsa*
+.env
+.oci/
+
+# Fichiers générés par Vagrant / k3s (secrets : ne jamais committer)
+.vagrant/
+.k3s-token
+kubeconfig.yaml

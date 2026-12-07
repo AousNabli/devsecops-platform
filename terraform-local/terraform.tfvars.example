@@ -1,0 +1,2 @@
+# Copie ce fichier en terraform.tfvars (ignoré par git) puis choisis ton mot de passe.
+grafana_admin_password = "CHANGE_MOI_mot_de_passe_long"

@@ -1,0 +1,13 @@
+# Copie ce fichier en terraform.tfvars (ignoré par git) et remplis tes valeurs.
+
+region           = "eu-frankfurt-1"
+tenancy_ocid     = "ocid1.tenancy.oc1..xxxxxxxx"
+compartment_ocid = "ocid1.tenancy.oc1..xxxxxxxx" # ou l'OCID d'un compartiment dédié
+
+ssh_public_key_path = "~/.ssh/id_ed25519.pub"
+allowed_ssh_cidr    = "x.x.x.x/32" # ton IP publique
+
+# Always Free : 4 OCPU / 24 Go au total
+node_count      = 2
+node_ocpus      = 2
+node_memory_gbs = 12

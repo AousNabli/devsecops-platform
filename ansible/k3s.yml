@@ -1,0 +1,83 @@
+---
+# Installe k3s : un serveur (k3s_role=server) ou un agent (k3s_role=agent).
+# Variables fournies par le Vagrantfile : k3s_role, node_ip, server_ip.
+- name: Installer k3s
+  hosts: all
+  become: true
+  vars:
+    k3s_role: server
+    node_ip: 192.168.56.10
+    server_ip: 192.168.56.10
+    # Dossier partagé entre l'hôte et les VM (/vagrant)
+    token_file: /vagrant/.k3s-token
+    kubeconfig_out: /vagrant/kubeconfig.yaml
+
+  tasks:
+    - name: Installer les paquets de base
+      ansible.builtin.apt:
+        name:
+          - curl
+          - ca-certificates
+        state: present
+        update_cache: true
+
+    - name: Trouver l'interface réseau qui porte l'IP privée
+      ansible.builtin.shell: |
+        set -o pipefail
+        ip -o -4 addr show | awk '$4 ~ /^{{ node_ip }}\// {print $2}' | head -n1
+      args:
+        executable: /bin/bash
+      register: flannel_iface
+      changed_when: false
+      failed_when: flannel_iface.stdout | length == 0
+
+    # ---------- Serveur ----------
+    - name: Installer k3s (serveur)
+      ansible.builtin.shell: |
+        curl -sfL https://get.k3s.io | \
+        INSTALL_K3S_EXEC="server --node-ip {{ node_ip }} --advertise-address {{ node_ip }} --tls-san {{ server_ip }} --flannel-iface {{ flannel_iface.stdout }} --write-kubeconfig-mode 644" sh -
+      args:
+        executable: /bin/bash
+        creates: /etc/systemd/system/k3s.service
+      when: k3s_role == 'server'
+
+    - name: Attendre que le token du serveur existe
+      ansible.builtin.wait_for:
+        path: /var/lib/rancher/k3s/server/node-token
+        timeout: 120
+      when: k3s_role == 'server'
+
+    - name: Partager le token avec l'agent
+      ansible.builtin.copy:
+        src: /var/lib/rancher/k3s/server/node-token
+        dest: "{{ token_file }}"
+        remote_src: true
+        mode: "0600"
+      when: k3s_role == 'server'
+
+    - name: Exporter le kubeconfig pour ton PC (IP du serveur au lieu de 127.0.0.1)
+      ansible.builtin.shell: |
+        sed "s/127.0.0.1/{{ server_ip }}/" /etc/rancher/k3s/k3s.yaml > {{ kubeconfig_out }}
+      args:
+        executable: /bin/bash
+      changed_when: true
+      when: k3s_role == 'server'
+
+    # ---------- Agent ----------
+    - name: Lire le token partagé par le serveur
+      ansible.builtin.slurp:
+        src: "{{ token_file }}"
+      register: k3s_token
+      when: k3s_role == 'agent'
+
+    - name: Installer k3s (agent)
+      ansible.builtin.shell: |
+        curl -sfL https://get.k3s.io | \
+        K3S_URL="https://{{ server_ip }}:6443" \
+        K3S_TOKEN="{{ (k3s_token.content | b64decode) | trim }}" \
+        INSTALL_K3S_EXEC="agent --node-ip {{ node_ip }} --flannel-iface {{ flannel_iface.stdout }}" sh -
+      args:
+        executable: /bin/bash
+        creates: /etc/systemd/system/k3s-agent.service
+      no_log: true
+      when: k3s_role == 'agent'
