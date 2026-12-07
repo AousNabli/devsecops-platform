@@ -23,7 +23,7 @@ spec:
       containers:
         - name: demo-app
           # Ce tag est mis à jour automatiquement par la CI (job update-manifest).
-          image: ghcr.io/aousnabli/devsecops-platform/demo-app:latest
+          image: ghcr.io/aousnabli/devsecops-platform/demo-app:sha-6262312adcbe1260537db42b8db0119345bdb528
           ports:
             - containerPort: 8000
           securityContext:
