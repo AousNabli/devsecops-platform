@@ -37,6 +37,8 @@ Vagrant · Ansible · k3s · Helm · Terraform · GitLab CI / GitHub Actions · 
 │   └── k3s.yml          # installe k3s (serveur ou agent)
 ├── app/                 # étape 3 : application FastAPI + tests + Dockerfile non-root
 ├── .github/workflows/   # étape 3 : pipeline CI (ci.yml)
+├── deploy/              # étape 4 : manifestes Kubernetes surveillés par Argo CD
+├── argocd/              # étape 4 : Application Argo CD
 ├── terraform-local/     # étape 2 : Argo CD + Prometheus + Grafana dans le cluster (Helm)
 ├── terraform-cloud/     # phase cloud : VM + réseau sur OCI (IaC cloud)
 └── README.md
@@ -47,8 +49,8 @@ Vagrant · Ansible · k3s · Helm · Terraform · GitLab CI / GitHub Actions · 
 - [x] 1. VM locales (Vagrant) + k3s (Ansible) : cluster à un nœud opérationnel
 - [x] 2. Terraform : déployer Argo CD, Prometheus et Grafana dans le cluster (providers `kubernetes` et `helm`)
 - [x] 3. Pipeline CI (GitHub Actions) : tests, build, scan Trivy bloquant, push GHCR
-- [ ] 4. GitOps : déploiement automatique de l'application avec Argo CD
-- [ ] 5. Monitoring : dashboards Grafana, 1 ou 2 alertes
+- [x] 4. GitOps : déploiement automatique de l'application avec Argo CD
+- [x] 5. Monitoring : dashboards Grafana, 1 ou 2 alertes
 - [ ] 6. Phase cloud : Terraform pour VM et réseau, démo publique
 - [ ] 7. Documentation : schéma, captures, retour d'expérience
 
