@@ -35,7 +35,7 @@ async def count_requests(request: Request, call_next):
 
 @app.get("/")
 def root():
-    return {"message": "Hello from the DevSecOps platform", "version": APP_VERSION}
+    return {"message": "Hello from the DevSecOps platform v2", "version": APP_VERSION}
 
 
 @app.get("/health")
